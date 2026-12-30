@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ADDRESS III: The Last Order</title>
+<meta name="claude:search" content="A first-person PS1-style psychological horror game set on the night shift of a 1997 roadside diner. You clock in, cook burgers, pour drinks and clean, until a customer called The Patron takes Table 6. Five acts, three endings, playable with keyboard and mouse or touch. Low-poly retro graphics with VHS distortion. Third game in the ADDRESS horror series.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Yellowtail&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div id="cross"></div>
+  <div id="obj"><div id="objh"><b id="act"></b><span id="time"></span></div><ul id="objl"></ul></div>
+  <div id="tickets"></div>
+  <div id="help" hidden></div>
+  <div id="prompt" hidden><i id="ring"></i><span id="ptext"></span></div>
+  <div id="heldn"></div>
+  <div id="bat" hidden><i></i></div>
+  <div id="save">SAVED</div>
+  <div id="touch" hidden>
+    <div id="stick"><i></i></div>
+    <button class="tb big" id="bUse">Use</button><button class="tb" id="bPick">Pick up</button><button class="tb" id="bDrop">Drop</button>
+    <button class="tb" id="bCr">Crouch</button><button class="tb" id="bFl">Light</button><button class="tb s" id="bInv">Items</button><button class="tb s" id="bPause">Pause</button>
+  </div>
+</div>
+<div id="sub"></div>
+<div id="toast"></div>
+<div id="notify" hidden><small></small><p></p></div>
+<div id="title" hidden><small></small><p></p></div>
+<div id="cctv" hidden><span id="camn"></span><span id="camt"></span><div><button id="camL">Previous</button><button id="camX">Step away</button><button id="camR">Next</button></div></div>
+
+<section id="boot" class="scr"><p id="bmsg">Loading the diner</p><p class="dim" id="bnote">Horror themes, sudden sounds and flickering light. Headphones recommended.<br>Flicker can be reduced in Settings.</p></section>
+<section id="menu" class="scr" hidden><canvas id="logo" width="360" height="120" role="img" aria-label="ADDRESS III: The Last Order"></canvas>
+  <nav><button id="mNew">New Game</button><button id="mCont">Continue</button><button id="mVR" data-a="vr">Play in VR</button><button id="mSet">Settings</button><button data-a="full">Full screen</button><button id="mQuit">Quit</button></nav><p class="dim" id="ends"></p></section>
+<section id="off" class="scr" hidden><p>It is now safe to close this tab.</p><button id="oBack">Turn back on</button></section>
+
+<section id="pause" class="mod" hidden><h2>Paused</h2><nav><button data-a="resume">Resume</button><button data-a="settings">Settings</button><button data-a="controls">Controls</button><button data-a="vr">Play in VR</button><button data-a="full">Full screen</button><button data-a="retry">Restart from checkpoint</button><button data-a="quit">Quit to menu</button></nav></section>
+<section id="controls" class="mod" hidden><h2>Controls</h2>
+  <dl><dt>Move</dt><dd>WASD, or left thumb</dd><dt>Look</dt><dd>Mouse, or right thumb (arrow keys also turn)</dd><dt>Use, pick up, hold to work</dt><dd>E or click, or Use</dd><dt>Drop or throw</dt><dd>G, or Drop</dd><dt>Run</dt><dd>Shift, or push the stick to its edge</dd><dt>Crouch</dt><dd>C, or Crouch</dd><dt>Flashlight</dt><dd>F, or Light</dd><dt>Inventory</dt><dd>Tab, or Items</dd><dt>Pause</dt><dd>Esc or P, or Pause</dd></dl><button data-a="back">Back</button></section>
+<section id="settings" class="mod" hidden><h2>Settings</h2>
+  <label data-flat>Mouse sensitivity<input type="range" id="sSens" min=".2" max="3" step=".05"></label>
+  <label data-flat>Touch sensitivity<input type="range" id="sTsens" min=".2" max="3" step=".05"></label>
+  <label>Volume<input type="range" id="sVol" min="0" max="1" step=".02"></label>
+  <label>Brightness<input type="range" id="sBright" min=".7" max="1.9" step=".05"></label>
+  <label>VHS distortion<input type="range" id="sVhs" min="0" max="1.5" step=".05"></label>
+  <label>Resolution<select id="sRes"><option value="180">180 lines</option><option value="240">240 lines (PS1)</option><option value="360">360 lines</option></select></label>
+  <label class="ck"><input type="checkbox" id="sFlicker">Reduce flicker and flashing</label>
+  <label class="ck" data-flat><input type="checkbox" id="sInvert">Invert vertical look</label>
+  <label>VR eye height<input type="range" id="sEye" min=".8" max="1.4" step=".05"></label>
+  <label>VR arm length<input type="range" id="sArm" min="1" max="1.5" step=".05"></label>
+  <label>VR stick turn<select id="sTurn"><option value="30">30 degrees</option><option value="45">45 degrees</option><option value="90">90 degrees</option></select></label>
+  <label class="ck"><input type="checkbox" id="sLefty">VR left-handed</label>
+  <button data-a="back">Done</button></section>
+<section id="inv" class="mod" hidden><h2>Pockets</h2><div id="invl"></div><button data-a="back">Close</button></section>
+<section id="read" class="mod paper" hidden><h2></h2><p></p><button data-a="back">Put away</button></section>
+<section id="choose" class="mod" hidden><h2></h2><nav></nav></section>
+<section id="keypad" class="mod" hidden><h2>Office keypad</h2><output id="kp">_ _ _ _</output><div id="keys"></div><button data-a="back">Step away</button></section>
+<section id="fuse" class="mod" hidden><h2>Fuse box</h2><p class="dim">Pick a fuse, then a socket.</p><div id="slots"></div><div id="fz"></div><nav><button id="fgo">Throw the breaker</button><button data-a="back">Step away</button></nav></section>
+<section id="cards" class="mod" hidden><h2>Time clock</h2><p class="dim">Punch them out. The order matters.</p><nav></nav><button data-a="back">Step away</button></section>
+<section id="over" class="scr" hidden><h1>You have been seated.</h1><p class="dim" id="ohint"></p><nav><button id="oRetry">Try again</button><button id="oMenu">Main menu</button></nav></section>
+<section id="end" class="scr" hidden><small></small><h1></h1><p></p><button id="eMenu">Main menu</button></section>
+<button id="vrExit" hidden>Leave VR</button>
+<audio id="bgm" src="menu.mp3" loop preload="auto"></audio>
+
+<script src="js/three.min.js"></script>
+<script src="js/face.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/play.js"></script>
+<script src="js/game.js"></script>
+<script src="js/story.js"></script>
+<script src="js/main.js"></script>
+<script src="js/vr.js"></script>
+</body>
+</html>
